@@ -356,7 +356,7 @@ for ($i = 0; $i -lt $data.sutras.Count; $i++) {
     <a class="btn btn-primary" href="$($s.zhuangUrl)" target="_blank" rel="noopener">前往莊春江《中阿含》白話譯本 ↗</a>
     <a class="btn" href="$($s.cbetaUrl)" target="_blank" rel="noopener">在 CBETA Online 閱讀 ↗</a>
   </div>
-  <p style="margin-bottom:0;margin-top:0.85rem;font-size:0.84rem;color:var(--ink-muted);">若您是網站維護者，可於本機執行 <span class="mono">scripts\translate-batch.ps1 -Start $($s.num) -End $($s.num) -Rebuild</span> 一鍵產生本經白話對照。</p>
+  <p style="margin-bottom:0;margin-top:0.85rem;font-size:0.84rem;color:var(--ink-muted);">本站正依序持續增補其餘經文之白話對照，敬請期待。</p>
 </div>
 "@
   }
@@ -952,9 +952,9 @@ $aboutBody = @"
     <li><strong>南北傳平行對照</strong>：取自 <a href="https://github.com/suttacentral/sc-data" target="_blank" rel="noopener">SuttaCentral</a> 開源平行資料集（<span class="mono">CC0</span> 公眾領域），共標註 197 經巴利對應與 111 經漢傳平行經。</li>
     <li><strong>跨譯本外部對讀</strong>：每經皆提供直連 <a href="https://agama.buddhason.org/" target="_blank" rel="noopener">莊春江工作站</a>（臺灣法鼓山與阿含研究者極推崇之白話與巴漢對讀寶庫）與 <a href="https://cbetaonline.dila.edu.tw/" target="_blank" rel="noopener">CBETA Online</a> 之快速連結，敬謝莊春江老師與 CBETA 團隊長年公益奉獻。</li>
   </ul>
-  <h2>AI 白話對照聲明與續翻工具</h2>
-  <p>本站收錄之白話對照由 AI 輔助逐段對譯，並經詞彙校對與標註；所有 AI 白話僅作初學輔助之用，凡涉深層教義或文字義理，請務必回歸原典、巴利對照及善知識開示。</p>
-  <p>全站採用純靜態 HTML 與 PowerShell 生成管線建置，無需資料庫或後端伺服器，專案內亦附帶 <span class="mono">scripts/translate-batch.ps1</span>，可依需求陸續擴充其餘經文的白話對照並一鍵重建全站。</p>
+  <h2>AI 白話對照聲明與更新進度</h2>
+  <p>本站收錄之白話對照由 AI 輔助逐段對譯，並經詞彙校對與標註；所有白話僅作初學輔助之用，凡涉深層教義或文字義理，請務必回歸原典、巴利對照及善知識開示。</p>
+  <p>本站為純靜態公益閱讀網站，無廣告、無追蹤 Cookie，全帙 $($data.sutras.Count) 經之白話對照與名相詞彙正持續逐經增補校訂中。</p>
 </article>
 "@
 [System.IO.File]::WriteAllText((Join-Path $rootDir "about\index.html"), (Wrap-HtmlPage -title "關於與授權 — 中道・中阿含經漢巴對讀" -description "CBETA 授權聲明、SuttaCentral 與莊春江工作站致謝。" -root "../" -activeNav "about" -bodyContent $aboutBody), $utf8NoBom)
@@ -1006,6 +1006,17 @@ foreach ($pin in $data.pins) {
 }
 
 $paliTotal = @($data.sutras | Where-Object { $_.parallels.pali.Count -gt 0 }).Count
+$isAllDone = ($vernacularMap.Count -ge $data.sutras.Count)
+$vernPillText = if ($isAllDone) {
+  "✨ 全帙 $($data.sutras.Count) 經白話對照已完成"
+} else {
+  "✨ $($vernacularMap.Count) / $($data.sutras.Count) 經已完成白話對照"
+}
+$featuredTitle = if ($isAllDone) {
+  "入門推薦經典（全帙 $($data.sutras.Count) 經白話已全數完成）"
+} else {
+  "入門推薦經典（白話進度 $($vernacularMap.Count) / $($data.sutras.Count) 經）"
+}
 
 $homeBody = @"
 <section class="hero">
@@ -1014,7 +1025,7 @@ $homeBody = @"
   <p class="hero-subtitle">全帙 60 卷、五誦 18 品、222 經完整呈現。結合 CBETA 精校原典、白話對照，以及南傳巴利《中部／增支部》與莊春江工作站交叉對讀。</p>
   <div class="hero-stats">
     <a class="stat-pill" href="volumes/index.html">📜 CBETA <span class="mono">T01n0026</span> 全 $($data.sutras.Count) 經</a>
-    <a class="stat-pill" href="#featured-vernacular">✨ $($vernacularMap.Count) / $($data.sutras.Count) 經已完成白話對照</a>
+    <a class="stat-pill" href="#featured-vernacular">$vernPillText</a>
     <a class="stat-pill" href="parallels/index.html">🌏 $paliTotal 經南北傳巴利平行索引</a>
     <a class="stat-pill" href="glossary/index.html">📖 $($glossary.terms.Count) 條名相詞彙原地釋義</a>
   </div>
@@ -1062,7 +1073,7 @@ $homeBody = @"
 
 <section id="featured-vernacular" class="section-block">
   <div class="section-head">
-    <h2>精選代表白話對照（全站累計 $($vernacularMap.Count) / $($data.sutras.Count) 經）</h2>
+    <h2>$featuredTitle</h2>
     <a class="section-link" href="intro/index.html">先讀《中阿含經》導讀 →</a>
   </div>
   <div class="featured-grid">
