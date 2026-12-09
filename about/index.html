@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-root="../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#181612" media="(prefers-color-scheme: dark)" />
+  <title>關於與授權 — 中道・中阿含經漢巴對讀</title>
+  <meta name="description" content="CBETA 授權聲明、SuttaCentral 與莊春江工作站致謝。" />
+  <meta property="og:title" content="關於與授權 — 中道・中阿含經漢巴對讀" />
+  <meta property="og:description" content="CBETA 授權聲明、SuttaCentral 與莊春江工作站致謝。" />
+  <meta property="og:type" content="website" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <link rel="stylesheet" href="../assets/style.css" />
+  
+</head>
+<body>
+  <div id="reading-progress" aria-hidden="true"></div>
+  <header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-seal">中道</span>
+      <span class="brand-text">
+        <span class="brand-title">中阿含經漢巴對讀</span>
+        <span class="brand-sub">六十卷・十八品・二百二十二經</span>
+      </span>
+    </a>
+    <nav class="nav-links" aria-label="主導覽"><a href="../index.html">首頁</a><a href="../volumes/index.html">六十卷</a><a href="../pins/index.html">十八品</a><a href="../parallels/index.html">對照表</a><a href="../glossary/index.html">詞彙表</a><a href="../intro/index.html">導讀</a><a href="../guide/index.html">說明</a><a href="../about/index.html" class="active">關於</a></nav>
+    <div class="header-tools">
+      <button type="button" id="search-btn" class="icon-btn" title="全文檢索 (快捷鍵 /)" aria-label="全文檢索">🔍</button>
+      <button type="button" id="font-dec-btn" class="icon-btn" title="縮小字體" aria-label="縮小字體">小</button>
+      <button type="button" id="font-inc-btn" class="icon-btn" title="放大字體" aria-label="放大字體">大</button>
+      <button type="button" id="theme-toggle-btn" class="icon-btn" title="深淺色主題" aria-label="切換深色模式">☾</button>
+      <button type="button" id="menu-toggle" class="icon-btn menu-toggle" aria-label="開啟選單">☰</button>
+    </div>
+  </div>
+  <nav id="mobile-drawer" class="mobile-drawer" aria-label="行動裝置導覽"><a href="../index.html">首頁</a><a href="../volumes/index.html">六十卷</a><a href="../pins/index.html">十八品</a><a href="../parallels/index.html">對照表</a><a href="../glossary/index.html">詞彙表</a><a href="../intro/index.html">導讀</a><a href="../guide/index.html">說明</a><a href="../about/index.html">關於</a></nav>
+</header>
+  <main>
+    <nav class="breadcrumb"><a href="../index.html">首頁</a> › <span>關於本站</span></nav>
+<article class="prose">
+  <header class="page-header">
+    <div class="page-eyebrow">資料來源、授權聲明與擴充說明</div>
+    <h1>關於「中道・中阿含經漢巴對讀」</h1>
+  </header>
+  <h2>建站緣起與架構</h2>
+  <p>本站設計靈感致敬公益網站「<a href="https://samyukta-agama.org/" target="_blank" rel="noopener">如是．白話讀雜阿含經</a>」，希望為同樣極為珍貴的《中阿含經》提供清爽、護眼、零廣告且支援<strong>南北傳交叉對讀</strong>的現代靜態閱讀體驗。</p>
+  <h2>資料來源與授權（感恩致謝）</h2>
+  <ul>
+    <li><strong>經文原文</strong>：取自 <a href="https://github.com/cbeta-org/xml-p5" target="_blank" rel="noopener">CBETA 中華電子佛典協會 XML P5</a>（<span class="mono">T01n0026</span>），含完整缺字還原與標點符號，依 <span class="mono">CC BY-NC-SA 3.0 TW</span> 授權條款使用。</li>
+    <li><strong>南北傳平行對照</strong>：取自 <a href="https://github.com/suttacentral/sc-data" target="_blank" rel="noopener">SuttaCentral</a> 開源平行資料集（<span class="mono">CC0</span> 公眾領域），共標註 197 經巴利對應與 111 經漢傳平行經。</li>
+    <li><strong>跨譯本外部對讀</strong>：每經皆提供直連 <a href="https://agama.buddhason.org/" target="_blank" rel="noopener">莊春江工作站</a>（臺灣法鼓山與阿含研究者極推崇之白話與巴漢對讀寶庫）與 <a href="https://cbetaonline.dila.edu.tw/" target="_blank" rel="noopener">CBETA Online</a> 之快速連結，敬謝莊春江老師與 CBETA 團隊長年公益奉獻。</li>
+  </ul>
+  <h2>AI 白話對照聲明與續翻工具</h2>
+  <p>本站收錄之白話對照由 AI 輔助逐段對譯，並經詞彙校對與標註；所有 AI 白話僅作初學輔助之用，凡涉深層教義或文字義理，請務必回歸原典、巴利對照及善知識開示。</p>
+  <p>全站採用純靜態 HTML 與 PowerShell 生成管線建置，無需資料庫或後端伺服器，專案內亦附帶 <span class="mono">scripts/translate-batch.ps1</span>，可依需求陸續擴充其餘經文的白話對照並一鍵重建全站。</p>
+</article>
+  </main>
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="../index.html">首頁</a>
+      <a href="../volumes/index.html">六十卷目錄</a>
+      <a href="../pins/index.html">十八品目錄</a>
+      <a href="../parallels/index.html">南北傳對照總表</a>
+      <a href="../glossary/index.html">詞彙表</a>
+      <a href="../intro/index.html">中阿含經導讀</a>
+      <a href="../guide/index.html">使用說明</a>
+      <a href="../about/index.html">關於與授權</a>
+    </div>
+    <div>
+      經文底本採用 <a href="https://cbetaonline.dila.edu.tw/zh/T01n0026" target="_blank" rel="noopener">CBETA 中華電子佛典協會</a>（大正藏第一冊 <span class="mono">T01n0026</span>，東晉 瞿曇僧伽提婆譯），依 <span class="mono">CC BY-NC-SA 3.0 TW</span> 授權；南北傳平行經號採用 <a href="https://suttacentral.net/" target="_blank" rel="noopener">SuttaCentral</a>（CC0）並連結 <a href="https://agama.buddhason.org/" target="_blank" rel="noopener">莊春江工作站</a> 漢巴譯本。
+    </div>
+    <div>
+      白話對照經由 AI 輔助編譯並搭配詞彙注釋，僅供閱讀輔助，義理請以原典與師長教導為準。本站為純靜態公益網站，無廣告、無追蹤 Cookie。
+    </div>
+  </div>
+</footer>
+<div id="search-overlay" class="overlay" role="dialog" aria-modal="true" aria-label="全站檢索">
+  <div class="modal">
+    <div class="modal-header">
+      <span>🔍</span>
+      <input type="search" id="search-input" placeholder="搜尋經名、經文、經號（如 98）或巴利編號（如 MN10、MN 63）…" autocomplete="off" />
+      <button type="button" id="search-close-btn" class="icon-btn" aria-label="關閉搜尋">✕</button>
+    </div>
+    <div id="search-results" class="modal-body">
+      <div class="search-hint">可輸入經號（如 <span class="mono">98</span>、<span class="mono">MA221</span>）、巴利對應經號（如 <span class="mono">MN10</span>、<span class="mono">MN 63</span>、<span class="mono">AN 7.68</span>），或繁體中文關鍵字（如「四念處」「毒箭」）。</div>
+    </div>
+  </div>
+</div>
+<button type="button" id="back-top-btn" class="back-top-btn" title="回到頂部" aria-label="回到頂部">↑</button>
+  
+  <script src="../assets/app.js"></script>
+</body>
+</html>

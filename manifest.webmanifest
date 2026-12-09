@@ -1,0 +1,9 @@
+{
+  "name": "中道・中阿含經漢巴對讀",
+  "short_name": "中道中阿含",
+  "description": "《中阿含經》六十卷、十八品、二百二十二經：CBETA 原文、白話對照與南北傳巴利交叉對讀。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#faf7f0",
+  "theme_color": "#9a5b25"
+}

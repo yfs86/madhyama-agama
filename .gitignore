@@ -1,0 +1,11 @@
+# 原始下載快取語料（網站運作不需上傳，可隨時由 fetch-and-parse.ps1 重新下載）
+data/raw/
+
+# 每日自動化排程暫存匯出檔
+data/next-batch.txt
+
+# 系統與暫存檔案
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.log
