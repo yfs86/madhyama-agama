@@ -578,16 +578,43 @@
     window.addEventListener("scroll", updateProgress, { passive: true });
     updateProgress();
 
-    // Search highlight param (?hl=...)
+    // Search highlight param (?hl=...) using safe DOM text-node walking
     try {
       var params = new URLSearchParams(window.location.search);
       var hl = params.get("hl");
       if (hl) {
         var panes = document.querySelectorAll(".pane-body p");
+        var firstTarget = null;
         for (var p = 0; p < panes.length; p++) {
-          if (panes[p].textContent.indexOf(hl) !== -1) {
-            panes[p].innerHTML = panes[p].innerHTML.split(escapeHtml(hl)).join('<mark style="background:var(--highlight);padding:0 2px;">' + escapeHtml(hl) + '</mark>');
-            panes[p].scrollIntoView({ behavior: "smooth", block: "center" });
+          if (panes[p].textContent.indexOf(hl) === -1) continue;
+          var walker = document.createTreeWalker(panes[p], NodeFilter.SHOW_TEXT, null);
+          var textNodes = [];
+          var tn;
+          while ((tn = walker.nextNode())) {
+            if (tn.nodeValue && tn.nodeValue.indexOf(hl) !== -1) {
+              textNodes.push(tn);
+            }
+          }
+          for (var t = 0; t < textNodes.length; t++) {
+            var node = textNodes[t];
+            var parts = node.nodeValue.split(hl);
+            var frag = document.createDocumentFragment();
+            for (var k = 0; k < parts.length; k++) {
+              if (parts[k]) frag.appendChild(document.createTextNode(parts[k]));
+              if (k < parts.length - 1) {
+                var mark = document.createElement("mark");
+                mark.style.background = "var(--highlight)";
+                mark.style.padding = "0 2px";
+                mark.textContent = hl;
+                frag.appendChild(mark);
+                if (!firstTarget) firstTarget = mark;
+              }
+            }
+            node.parentNode.replaceChild(frag, node);
+          }
+          if (!firstTarget) firstTarget = panes[p];
+          if (firstTarget) {
+            firstTarget.scrollIntoView({ behavior: "smooth", block: "center" });
             break;
           }
         }

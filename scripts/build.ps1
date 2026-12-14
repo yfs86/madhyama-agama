@@ -97,20 +97,23 @@ function Highlight-GlossaryFirst([string]$htmlSafeText, [hashtable]$usedTerms) {
   $out = $htmlSafeText
   $tokens = [System.Collections.Generic.List[string]]::new()
 
+  $tokStart = [string][char]0xE100
+  $tokEnd   = [string][char]0xE101
+
   foreach ($gm in $glossMatchItems) {
     if ($usedTerms.ContainsKey($gm.term)) { continue }
     $needle = $gm.match
     $idx = $out.IndexOf($needle)
     if ($idx -ge 0) {
       $usedTerms[$gm.term] = $true
-      $tok = "`uE100" + $tokens.Count + "`uE101"
+      $tok = $tokStart + $tokens.Count + $tokEnd
       $replacement = '<span class="gloss-term" data-term="' + (Html-Esc $gm.term) + '" tabindex="0" role="button">' + $needle + '</span>'
       $tokens.Add($replacement)
       $out = $out.Substring(0, $idx) + $tok + $out.Substring($idx + $needle.Length)
     }
   }
   for ($i = 0; $i -lt $tokens.Count; $i++) {
-    $out = $out.Replace(("`uE100" + $i + "`uE101"), $tokens[$i])
+    $out = $out.Replace(($tokStart + $i + $tokEnd), $tokens[$i])
   }
   return $out
 }
