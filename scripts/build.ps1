@@ -24,6 +24,10 @@ $glossary = ([System.IO.File]::ReadAllText($glossaryJsonPath, $utf8NoBom)) | Con
 # Copy glossary to assets/glossary.json for client-side popover lookup
 [System.IO.File]::WriteAllText((Join-Path $assetsDir "glossary.json"), ([System.IO.File]::ReadAllText($glossaryJsonPath, $utf8NoBom)), $utf8NoBom)
 
+# Compute cache-busting hashes for style.css and app.js
+$cssVer = (Get-FileHash -Path (Join-Path $assetsDir "style.css") -Algorithm SHA256).Hash.Substring(0, 8).ToLower()
+$jsVer  = (Get-FileHash -Path (Join-Path $assetsDir "app.js") -Algorithm SHA256).Hash.Substring(0, 8).ToLower()
+
 # Load vernacular translations
 $vernacularMap = @{}
 if (Test-Path $vernDir) {
@@ -227,7 +231,7 @@ function Wrap-HtmlPage(
   <meta property="og:description" content="$(Html-Esc $description)" />
   <meta property="og:type" content="website" />
   <link rel="manifest" href="${root}manifest.webmanifest" />
-  <link rel="stylesheet" href="${root}assets/style.css" />
+  <link rel="stylesheet" href="${root}assets/style.css?v=$cssVer" />
   $extraHead
 </head>
 <body>
@@ -238,7 +242,7 @@ function Wrap-HtmlPage(
   </main>
   $footer
   $extraBodyEnd
-  <script src="${root}assets/app.js"></script>
+  <script src="${root}assets/app.js?v=$jsVer"></script>
 </body>
 </html>
 "@
