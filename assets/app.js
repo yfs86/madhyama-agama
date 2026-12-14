@@ -58,6 +58,33 @@
     return s;
   }
 
+  var DHARMAMITRA_MAX_LEN = 180;
+
+  function buildDharmaMitraUrls(rawText, dictQuery) {
+    var clean = String(rawText || "").replace(/\s+/g, " ").trim();
+    var truncated = clean.length > DHARMAMITRA_MAX_LEN;
+    var clipped = truncated ? clean.slice(0, DHARMAMITRA_MAX_LEN) : clean;
+    var qDict = String(dictQuery !== undefined && dictQuery !== null ? dictQuery : clipped)
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 60);
+    return {
+      explore: "https://dharmamitra.org/zh-hant/explore?search_target_lang=modern-chinese&search_input=" + encodeURIComponent(clipped),
+      grammar: "https://dharmamitra.org/zh-hant/translate?target_lang=modern-chinese&translate_mode=explain-grammar&input_sentence=" + encodeURIComponent(clipped),
+      dictionary: "https://dictionary.dharmamitra.org/?q=" + encodeURIComponent(qDict) + "&par=sa",
+      clipped: clipped,
+      truncated: truncated
+    };
+  }
+
+  function renderExternalSearchBox(qRaw) {
+    var urls = buildDharmaMitraUrls(qRaw);
+    return '<a class="search-external-box" href="' + urls.explore + '" target="_blank" rel="noopener">' +
+      '<div style="font-size:0.8rem;color:var(--ink-muted);margin-bottom:0.2rem;">想看《雜阿含》、巴利藏或論書怎麼說？</div>' +
+      '<div style="font-weight:600;color:var(--accent);">前往 DharmaMitra Explore 跨漢巴梵藏語意檢索「' + escapeHtml(qRaw) + '」↗</div>' +
+    '</a>';
+  }
+
   // Toast helper
   var toastTimer = null;
   function showToast(msg, actionLabel, actionFn) {
@@ -264,7 +291,7 @@
       });
 
       if (hits.length === 0) {
-        resultsEl.innerHTML = '<div class="search-hint">沒有找到「' + escapeHtml(qRaw) + '」的相關結果。請試試其他關鍵字、經號（1–222）或南傳編號（如 MN10）。</div>';
+        resultsEl.innerHTML = '<div class="search-hint">沒有找到「' + escapeHtml(qRaw) + '」的相關結果。請試試其他關鍵字、經號（1–222）或南傳編號（如 MN10）。</div>' + renderExternalSearchBox(qRaw);
         return;
       }
 
@@ -295,6 +322,7 @@
             '<div style="font-size:0.85rem;color:var(--ink-soft);">' + snipHtml + '</div>' +
           '</a>';
       }
+      html += renderExternalSearchBox(qRaw);
       resultsEl.innerHTML = html;
     }).catch(function () {
       resultsEl.innerHTML = '<div class="search-hint">搜尋索引載入失敗，請確認以靜態伺服器（如 server.ps1）開啟網站。</div>';
@@ -589,6 +617,9 @@
         getGlossaryMap().then(function (gMap) {
           var entry = gMap[termKey];
           if (!entry) return;
+          var primaryTerm = entry.term.split(/[（\/]/)[0].trim();
+          var paliFirst = entry.pali ? entry.pali.split("/")[0].trim() : "";
+          var dmUrls = buildDharmaMitraUrls(paliFirst ? (primaryTerm + " " + paliFirst) : primaryTerm, paliFirst || primaryTerm);
           popEl.innerHTML =
             '<div class="popover-head">' +
               '<span class="popover-title">' + escapeHtml(entry.term) + '</span>' +
@@ -596,15 +627,19 @@
             '</div>' +
             (entry.pali ? '<div class="popover-pali">' + escapeHtml(entry.pali) + '</div>' : '') +
             '<div style="margin-bottom:0.55rem;">' + escapeHtml(entry.short) + '</div>' +
-            '<a href="' + ROOT + 'glossary/index.html#' + encodeURIComponent(entry.term) + '">在詞彙表查看完整解析 →</a>';
+            '<a href="' + ROOT + 'glossary/index.html#' + encodeURIComponent(entry.term) + '">在詞彙表查看完整解析 →</a>' +
+            '<div class="popover-ext-links">' +
+              '<a href="' + dmUrls.explore + '" target="_blank" rel="noopener">🔍 在 DharmaMitra 探索跨藏用法 ↗</a>' +
+              '<a href="' + dmUrls.dictionary + '" target="_blank" rel="noopener">📚 查 MITRA 梵／藏詞典 ↗</a>' +
+            '</div>';
           popEl.classList.add("open");
 
           var rect = trigger.getBoundingClientRect();
           var top = rect.bottom + 8;
           var left = Math.min(rect.left, window.innerWidth - 360);
           if (left < 12) left = 12;
-          if (top + 200 > window.innerHeight) {
-            top = Math.max(12, rect.top - 190);
+          if (top + 265 > window.innerHeight) {
+            top = Math.max(12, rect.top - 255);
           }
           popEl.style.top = top + "px";
           popEl.style.left = left + "px";
@@ -618,6 +653,82 @@
         popEl.classList.remove("open");
       }
     });
+
+    // Floating cross-canon selection toolbar in #original-pane
+    var origPane = document.querySelector("#original-pane .pane-body");
+    if (origPane) {
+      var selBar = document.createElement("div");
+      selBar.id = "selection-toolbar";
+      selBar.className = "selection-toolbar";
+      selBar.setAttribute("role", "toolbar");
+      selBar.setAttribute("aria-label", "跨典對照工具列");
+      document.body.appendChild(selBar);
+
+      function hideSelectionToolbar() {
+        selBar.classList.remove("open");
+      }
+
+      function updateSelectionToolbar() {
+        var sel = window.getSelection ? window.getSelection() : null;
+        if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
+          hideSelectionToolbar();
+          return;
+        }
+        var range = sel.getRangeAt(0);
+        if (!origPane.contains(range.commonAncestorContainer)) {
+          hideSelectionToolbar();
+          return;
+        }
+        var clean = sel.toString().replace(/\s+/g, " ").trim();
+        if (clean.length < 2) {
+          hideSelectionToolbar();
+          return;
+        }
+        var urls = buildDharmaMitraUrls(clean);
+        selBar.innerHTML =
+          '<a href="' + urls.explore + '" target="_blank" rel="noopener">🔍 跨典找平行段</a>' +
+          '<a href="' + urls.grammar + '" target="_blank" rel="noopener">📖 語法／深究</a>' +
+          '<a href="' + urls.dictionary + '" target="_blank" rel="noopener">📚 查梵藏詞典</a>' +
+          (urls.truncated ? '<span class="sel-note" title="選取文字超過 180 字，已自動截取前 180 字帶入">前180字</span>' : '');
+        selBar.classList.add("open");
+
+        var rect = range.getBoundingClientRect();
+        var barW = selBar.offsetWidth;
+        var barH = selBar.offsetHeight;
+        var top = rect.top - barH - 10;
+        if (rect.top < barH + 16) {
+          top = rect.bottom + 10;
+        }
+        var left = rect.left + (rect.width / 2) - (barW / 2);
+        var maxLeft = Math.max(12, window.innerWidth - barW - 12);
+        if (left < 12) left = 12;
+        if (left > maxLeft) left = maxLeft;
+        selBar.style.top = Math.round(top) + "px";
+        selBar.style.left = Math.round(left) + "px";
+
+        if (urls.truncated) {
+          var links = selBar.querySelectorAll("a");
+          for (var li = 0; li < links.length; li++) {
+            links[li].addEventListener("click", function () {
+              showToast("選取超過 180 字，已截取前 180 字帶入 DharmaMitra");
+            });
+          }
+        }
+      }
+
+      origPane.addEventListener("mouseup", function () {
+        setTimeout(updateSelectionToolbar, 10);
+      });
+      origPane.addEventListener("touchend", function () {
+        setTimeout(updateSelectionToolbar, 10);
+      });
+      document.addEventListener("mousedown", function (e) {
+        if (!e.target.closest || !e.target.closest("#selection-toolbar")) {
+          hideSelectionToolbar();
+        }
+      });
+      window.addEventListener("scroll", hideSelectionToolbar, { passive: true });
+    }
 
     // Web Speech API TTS
     var ttsBtn = document.getElementById("tts-btn");
@@ -883,6 +994,8 @@
         if (shareOverlay) shareOverlay.classList.remove("open");
         var pop = document.getElementById("glossary-popover");
         if (pop) pop.classList.remove("open");
+        var selBarEl = document.getElementById("selection-toolbar");
+        if (selBarEl) selBarEl.classList.remove("open");
         if (ttsActive) stopTts();
         return;
       }
